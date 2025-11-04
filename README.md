@@ -33,23 +33,14 @@ Output: []
 
 ## Solution Explanation
 
-My solution uses a two-phase approach to remove all nodes with the target value:
+This solution uses a dummy head node and a single traversal to remove all nodes with the target value:
 
-### Phase 1: Remove Leading Nodes
-First, I handle the case where the head node(s) have the target value. I iterate through the beginning of the list, freeing any nodes that match the target value until I find a node that doesn't match or reach the end of the list.
+- **Dummy head**: Create a stack-allocated dummy node whose `next` points to the original `head`. This simplifies edge cases where the real head must be removed.
+- **Single pointer walk**: Use a `current` pointer starting at the dummy. While `current->next` exists, check `current->next->val`:
+  - If it matches `val`, unlink and `free` that node.
+  - Otherwise, advance `current`.
 
-### Phase 2: Remove Middle/End Nodes
-After establishing a valid head, I use two pointers (`slow` and `first`) to traverse the rest of the list:
-- `slow` points to the previous node (the node we're keeping)
-- `first` points to the current node being checked
-- When `first->val == val`, I:
-  - Store the node to be removed
-  - Update `first` to point to the next node
-  - Update `slow->next` to skip the removed node
-  - Free the removed node
-- When `first->val != val`, I advance both pointers normally
-
-This approach efficiently removes all occurrences of the target value while properly managing memory by freeing removed nodes.
+At the end, return `dummy.next` as the new head. This approach handles removals uniformly, including consecutive matches at the beginning, middle, and end of the list.
 
 ---
 
@@ -59,38 +50,21 @@ This approach efficiently removes all occurrences of the target value while prop
 struct ListNode* removeElements(struct ListNode* head, int val) {
     if (!head) return NULL;
 
-    struct ListNode *temp = head;
-    // Remove leading nodes with matching value
-    while (temp) {
-        if (temp->val == val) {
-            struct ListNode *rmv = temp;
-            temp = temp->next;
+    struct ListNode dummy, *current;
+    dummy.next = head;
+    current = &dummy;
+
+    while (current->next) {
+        if (current->next->val == val) {
+            struct ListNode *rmv = current->next;
+            current->next = rmv->next;
             free(rmv);
         } else {
-            break;
+            current = current->next;
         }
     }
 
-    if (!temp || !temp->next) {
-        return temp;
-    }
-
-    struct ListNode *slow = temp;
-    struct ListNode *first = slow->next;
-
-    while (first) {
-        if (first->val == val) {
-            struct ListNode *rmv = first;
-            first = first->next;
-            slow->next = rmv->next;
-            free(rmv);
-        } else {
-            slow = first;
-            first = first->next;
-        }
-    }
-
-    return temp;
+    return dummy.next;
 }
 ```
 
@@ -99,10 +73,10 @@ struct ListNode* removeElements(struct ListNode* head, int val) {
 ## Complexity Analysis
 
 ### Time Complexity
-**O(n)** - where `n` is the number of nodes in the linked list. We traverse the list once in the first phase (to remove leading nodes) and once in the second phase (to remove middle/end nodes), which gives us a total of O(n) time complexity.
+**O(n)** - We traverse the list once with a single pointer.
 
 ### Space Complexity
-**O(1)** - We only use a constant amount of extra space for the pointers (`temp`, `slow`, `first`, `rmv`), regardless of the input size.
+**O(1)** - Constant extra space using the dummy node and a few pointers.
 
 ---
 

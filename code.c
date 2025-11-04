@@ -13,38 +13,21 @@ struct ListNode {
 struct ListNode* removeElements(struct ListNode* head, int val) {
     if (!head) return NULL;
 
-    struct ListNode *temp = head;
-    // Remove leading nodes with matching value
-    while (temp) {
-        if (temp->val == val) {
-            struct ListNode *rmv = temp;
-            temp = temp->next;
+    struct ListNode dummy, *current;
+    dummy.next = head;
+    current = &dummy;
+
+    while (current->next) {
+        if (current->next->val == val) {
+            struct ListNode *rmv = current->next;
+            current->next = rmv->next;
             free(rmv);
         } else {
-            break;
+            current = current->next;
         }
     }
 
-    if (!temp || !temp->next) {
-        return temp;
-    }
-
-    struct ListNode *slow = temp;
-    struct ListNode *first = slow->next;
-
-    while (first) {
-        if (first->val == val) {
-            struct ListNode *rmv = first;
-            first = first->next;
-            slow->next = rmv->next;
-            free(rmv);
-        } else {
-            slow = first;
-            first = first->next;
-        }
-    }
-
-    return temp;
+    return dummy.next;
 }
 
 // Helper function to create a new node
